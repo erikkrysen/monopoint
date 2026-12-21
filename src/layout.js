@@ -1,6 +1,3 @@
-// Keyboard layout and typing rules. No three.js in here, so it runs in plain Node.
-
-// Each ring is listed clockwise from the top-left corner. [letters layer, symbols layer]
 const RINGS = [
   ['space'],
   [['e', '1'], ['t', '2'], ['a', '3'], ['o', '4'], ['i', '5'], 'delete'],
@@ -11,19 +8,18 @@ const RINGS = [
     ['?', '?'], ['å', '~'], ['ä', '$'], ['ö', '_'], 'layer', 'shift'],
 ];
 
-const DIRECTIONS = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]]; // axial q, r
+const DIRECTIONS = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
 
 function ringCells(n) {
   if (n === 0) return [[0, 0]];
   const cells = [];
-  let q = 0, r = -n; // top-left corner
+  let q = 0, r = -n;
   for (const [dq, dr] of DIRECTIONS) {
     for (let i = 0; i < n; i++) { cells.push([q, r]); q += dq; r += dr; }
   }
   return cells;
 }
 
-// x, y are tile centres for pointy-top hexagons with a corner radius of 1.
 export const KEYS = RINGS.flatMap((keys, ring) => {
   const cells = ringCells(ring);
   return keys.map((key, i) => {
@@ -49,7 +45,6 @@ export function press(state, key) {
   return insert(state, state.shift ? key.id.toUpperCase() : key.id);
 }
 
-// Which tile a character from a physical keyboard belongs to, if any.
 export const keyFor = (char) => {
   const c = char.toLowerCase();
   return KEYS.find((k) => k.id === c) ?? KEYS.find((k) => k.symbol === c);

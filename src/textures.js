@@ -1,4 +1,3 @@
-// Canvas-drawn textures: key labels and the HUD frame.
 import * as THREE from 'three';
 
 const MONO = "'Share Tech Mono', monospace";
@@ -29,7 +28,7 @@ export const softDisc = () => texture(64, 64, (cx) => {
   cx.fillRect(0, 0, 64, 64);
 });
 
-const ICONS = { // drawn in a 100 x 100 box
+const ICONS = {
   space: 'M24 46V62H76V46',
   delete: 'M40 28H80V72H40L20 50ZM51 41L69 59M69 41L51 59',
   shift: 'M50 22L78 52H62V76H38V52H22Z',
@@ -37,7 +36,7 @@ const ICONS = { // drawn in a 100 x 100 box
 };
 
 const labels = new Map();
-export function label(name) { // white on transparent; tinted by the material
+export function label(name) {
   if (!labels.has(name)) labels.set(name, texture(256, 256, (cx) => {
     cx.fillStyle = cx.strokeStyle = '#fff';
     if (ICONS[name]) {
@@ -49,15 +48,13 @@ export function label(name) { // white on transparent; tinted by the material
     }
     cx.font = `${name.length > 1 ? 60 : 112}px ${DISPLAY}`;
     cx.textAlign = 'center';
-    // Letters are centred on cap height so they share a line; punctuation keeps its place.
     const cap = cx.measureText('H').actualBoundingBoxAscent;
     cx.fillText(name, 128, 128 + cap / 2);
   }));
   return labels.get(name);
 }
 
-// Corner brackets, tick rows and small readouts around the keyboard.
-export const PX = 128; // texture pixels per world unit
+export const PX = 128;
 export const frame = (w, h) => texture(w * PX, h * PX, (cx) => {
   const W = w * PX, H = h * PX, m = 24, arm = W * 0.2, leg = H * 0.2, cut = 44;
   cx.strokeStyle = cx.fillStyle = '#fff';
@@ -70,9 +67,9 @@ export const frame = (w, h) => texture(w * PX, h * PX, (cx) => {
     cx.lineTo(x, y + sy * cut);
     cx.lineTo(x, y + sy * leg);
     cx.stroke();
-    cx.fillRect(x + sx * arm - 9, y - 9, 18, 18); // end nubs
+    cx.fillRect(x + sx * arm - 9, y - 9, 18, 18);
     cx.fillRect(x - 7, y + sy * leg - 7, 14, 14);
-    cx.globalAlpha = 0.4; // thinner inner bracket
+    cx.globalAlpha = 0.4;
     cx.lineWidth = 2;
     cx.strokeRect(x + sx * 34 - (sx < 0 ? 46 : 0), y + sy * 34 - (sy < 0 ? 46 : 0), 46, 46);
     cx.globalAlpha = 1;
@@ -95,7 +92,6 @@ function roundRect(cx, x, y, w, h, r) {
   cx.roundRect(x, y, w, h, r);
 }
 
-// Fits text into a width by shrinking the font.
 function fitText(cx, text, x, y, maxWidth, size, family) {
   cx.font = `${size}px ${family}`;
   const w = cx.measureText(text).width;
@@ -103,14 +99,13 @@ function fitText(cx, text, x, y, maxWidth, size, family) {
   cx.fillText(text, x, y);
 }
 
-// Suggestion pill, like the labelled ports in a routing diagram. Empty = waiting.
 export const pill = () => texture(512, 102, (cx, word = '') => {
   cx.strokeStyle = cx.fillStyle = '#fff';
   cx.globalAlpha = word ? 1 : 0.3;
   cx.lineWidth = 3;
   roundRect(cx, 4, 4, 504, 94, 10);
   cx.stroke();
-  cx.beginPath(); // port notch on the left
+  cx.beginPath();
   cx.arc(30, 51, 13, Math.PI / 2, -Math.PI / 2);
   cx.fill();
   cx.fillRect(30, 38, 8, 26);
@@ -119,7 +114,6 @@ export const pill = () => texture(512, 102, (cx, word = '') => {
   else { cx.font = `30px ${MONO}`; cx.fillText('- - -', 270, 62); }
 });
 
-// Holds the word being typed.
 export const buffer = () => texture(420, 82, (cx, typed = '') => {
   cx.strokeStyle = cx.fillStyle = '#fff';
   cx.lineWidth = 3;
@@ -135,7 +129,6 @@ export const buffer = () => texture(420, 82, (cx, typed = '') => {
   else { cx.globalAlpha = 0.4; cx.font = `24px ${MONO}`; cx.fillText('EMPTY', 118, 50); }
 });
 
-// Patch rack the wires run through: a rail with one small socket per wire.
 export const rack = (w, slots) => texture(w * PX, 0.8 * PX, (cx) => {
   const W = w * PX, H = 0.8 * PX, step = (W - 0.6 * PX) / (slots - 1);
   cx.strokeStyle = cx.fillStyle = '#fff';

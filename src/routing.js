@@ -1,16 +1,14 @@
-// Word suggestions drawn as a routing diagram: the word being typed sits in a
-// buffer, and bundles of wires cross through a patch rack to the suggestion pills.
 import * as THREE from 'three';
 import { buffer, pill, rack } from './textures.js';
 
 const BUFFER_Y = 7.35, RACK_Y = 8.4, PILL_Y = 9.65;
-const HINGE_Y = 6.9, STAND = 0.42; // the diagram stands up along the keyboard's back edge
+const HINGE_Y = 6.9, STAND = 0.42;
 const PILL_W = 3.9, PILL_H = 0.78, PILL_X = [-4.15, 0, 4.15];
 const WIRES = 5, SLOTS = PILL_X.length * WIRES, RACK_W = 11.2;
 
 const wireShader = {
   vertexShader: 'attribute float aT; varying float vT; void main() { vT = aT; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: /* glsl */ `
+  fragmentShader: `
     uniform vec3 uColor; uniform float uBase, uGlow, uPulse; varying float vT;
     void main() {
       float pulse = exp(-pow((vT - uPulse) * 9.0, 2.0));
@@ -62,7 +60,7 @@ export function createRouting(stage, { accent, flat, hitMaterial }) {
     const wires = [];
     for (let j = 0; j < WIRES; j++) {
       const n = i * WIRES + j;
-      const slot = (n * 4 + 2) % SLOTS; // scrambled, so the bundles cross in the rack
+      const slot = (n * 4 + 2) % SLOTS;
       const points = [];
       curve(points, [-1.3 + (n / (SLOTS - 1)) * 2.6, BUFFER_Y + 0.31], [slotX(slot), RACK_Y], 24);
       curve(points, [slotX(slot), RACK_Y], [x - 1.4 + (j / (WIRES - 1)) * 2.8, PILL_Y - PILL_H / 2], 24);
@@ -91,7 +89,7 @@ export function createRouting(stage, { accent, flat, hitMaterial }) {
         if (word === p.word) return;
         p.word = word;
         p.texture.redraw(word);
-        if (word && p.strength < 0.6) { p.pulse = 0; p.strength = 0.6; } // new suggestion: a quick pulse up the wires
+        if (word && p.strength < 0.6) { p.pulse = 0; p.strength = 0.6; }
       });
     },
 
@@ -101,7 +99,7 @@ export function createRouting(stage, { accent, flat, hitMaterial }) {
       for (const p of pills) {
         const on = p === hovered && !!p.word;
         p.lift = THREE.MathUtils.damp(p.lift, on ? 1 : 0, 16, dt);
-        if (on && p.pulse > 1.3) { p.pulse = 0; p.strength = Math.max(p.strength, 0.8); } // keep pulsing while aimed at
+        if (on && p.pulse > 1.3) { p.pulse = 0; p.strength = Math.max(p.strength, 0.8); }
         p.pulse = motion ? p.pulse + dt * 1.6 : 2;
         if (p.pulse > 1.3) p.strength = 0;
         p.plate.position.z = p.lift * 0.35;
