@@ -5,9 +5,9 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { KEYS, EMPTY, press, insert, keyFor } from './layout.js';
-import { softDisc, label, frame, counter, PX } from './textures.js';
+import { softDisc, label, frame } from './textures.js';
 
-const RED = new THREE.Color('#ff4b3e'), WHITE = new THREE.Color('#fff');
+const ACCENT = new THREE.Color('#2f8bff'), WHITE = new THREE.Color('#fff');
 const TILT = -0.5; // radians; steeper looks better but makes the far letters hard to read
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -56,11 +56,9 @@ plane(90, 90, new THREE.ShaderMaterial({
     }`,
 }), [0, 0, -1.6]);
 
-// ---------- HUD frame and counter ----------
-const FRAME_W = 15.4, FRAME_H = 16.4, FRAME_Y = 1.1;
-plane(FRAME_W, FRAME_H, flat(frame(FRAME_W, FRAME_H), WHITE, 0.75), [0, FRAME_Y, -0.05]);
-const count = counter();
-plane(1024 / PX * 0.75, 340 / PX * 0.75, flat(count, WHITE, 1), [0, 7.35, 0]);
+// ---------- HUD frame ----------
+const FRAME_W = 15.4, FRAME_H = 13.6;
+plane(FRAME_W, FRAME_H, flat(frame(FRAME_W, FRAME_H), WHITE, 0.75), [0, 0, -0.05]);
 
 // ---------- dust: fine specks plus a few big out-of-focus ones near the camera ----------
 const dust = new THREE.Group();
@@ -110,14 +108,14 @@ const tiles = KEYS.map((key) => {
       uTime: { value: 0 }, uHover: { value: 0 }, uFlash: { value: 0 }, uWave: { value: 0 }, uMotion: { value: 1 },
       uHeat: { value: heat }, uSeed: { value: Math.random() * 100 },
       uBase: { value: primary ? new THREE.Color(0.3, 0.3, 0.31) : new THREE.Color(0.012, 0.012, 0.016) },
-      uHot: { value: RED },
+      uHot: { value: ACCENT },
     },
     vertexShader: 'varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: dotMatrix,
   }));
   const edge = new THREE.Mesh(edgeGeometry, flat(null, WHITE));
   const inner = new THREE.Mesh(innerGeometry, flat(null, WHITE, 0.25));
-  const face = new THREE.Mesh(labelGeometry, flat(null, primary ? new THREE.Color(0.02, 0.02, 0.02) : key.id === 'delete' ? RED : WHITE));
+  const face = new THREE.Mesh(labelGeometry, flat(null, primary ? new THREE.Color(0.02, 0.02, 0.02) : key.id === 'delete' ? ACCENT : WHITE));
   edge.position.z = inner.position.z = 0.01;
   face.position.z = 0.02;
 
@@ -171,7 +169,6 @@ function apply(next) {
   state = next;
   text.textContent = state.text;
   output.scrollTop = output.scrollHeight;
-  count.redraw([...state.text].length);
   for (const { key, face } of tiles) {
     const name = key.id === 'layer' ? (state.symbols ? 'ABC' : '123')
       : !key.symbol ? key.id
@@ -237,8 +234,8 @@ function resize() {
   camera.aspect = w / h;
   // Fit the frame into the space above the text. On narrow screens only the keys fit.
   const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  const byHeight = (15.2 * h) / (h - below) / (2 * tan), byWidth = 13.4 / (2 * tan * camera.aspect);
-  camera.position.set(0, 0.9, Math.max(byHeight, byWidth));
+  const byHeight = (13.2 * h) / (h - below) / (2 * tan), byWidth = 13.4 / (2 * tan * camera.aspect);
+  camera.position.set(0, 0, Math.max(byHeight, byWidth));
   camera.setViewOffset(w, h, 0, below / 2, w, h); // also updates the projection
 }
 addEventListener('resize', resize);
@@ -276,7 +273,7 @@ function frameLoop(now) {
     u.uHover.value = t.lift;
     u.uFlash.value = t.flash;
     u.uWave.value = wave;
-    t.edge.material.color.setScalar(0.22 + t.heat * 0.3).lerp(RED, glow).multiplyScalar(1 + glow * 0.8);
+    t.edge.material.color.setScalar(0.22 + t.heat * 0.3).lerp(ACCENT, glow).multiplyScalar(1 + glow * 0.8);
     if (!t.primary && t.key.id !== 'delete') t.face.material.color.setScalar(0.5 + t.heat * 0.4 + t.lift * 0.8);
   }
   composer.render();

@@ -22,7 +22,7 @@ Point at a tile and press. The text appears under the keyboard. Your own keyboar
 index.html           # page, styles, text output
 src/layout.js        # which key goes where, and what each key does
 src/layout.test.js   # npm test
-src/textures.js      # key labels, HUD frame and counter, drawn to canvas
+src/textures.js      # key labels and HUD frame, drawn to canvas
 src/main.js          # three.js scene, pointer, animation and post-processing
 ```
 

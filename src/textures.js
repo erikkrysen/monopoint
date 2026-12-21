@@ -1,4 +1,4 @@
-// Canvas-drawn textures: key labels, the HUD frame and the character counter.
+// Canvas-drawn textures: key labels and the HUD frame.
 import * as THREE from 'three';
 
 const MONO = "'Share Tech Mono', monospace";
@@ -88,43 +88,4 @@ export const frame = (w, h) => texture(w * PX, h * PX, (cx) => {
   cx.fillText('MP-01 // SINGLE POINTER INPUT', m + 20, m + 90);
   cx.textAlign = 'right';
   cx.fillText('37 KEYS · FREQUENCY ORDER', W - m - 20, H - m - 60);
-});
-
-// Segmented bar and three-digit counter: white is used, hatched is left, red is the last stretch.
-export const LIMIT = 160;
-export const counter = () => texture(1024, 340, (cx, count = 0) => {
-  const x0 = 40, x1 = 984, top = 34, bar = 70;
-  const used = Math.min(count / LIMIT, 1), redFrom = 0.82;
-  const at = (f) => x0 + (x1 - x0) * f;
-
-  cx.fillStyle = '#fff';
-  cx.fillRect(x0, top - 16, x1 - x0, 3); // rail
-  cx.fillStyle = 'rgba(110, 90, 170, .55)';
-  cx.fillRect(at(used), top, at(redFrom) - at(used), bar);
-  cx.save();
-  cx.beginPath();
-  cx.rect(at(used), top, at(redFrom) - at(used), bar);
-  cx.clip();
-  cx.strokeStyle = 'rgba(200, 185, 255, .35)';
-  cx.lineWidth = 3;
-  for (let x = x0 - bar; x < x1; x += 16) { cx.moveTo(x, top + bar); cx.lineTo(x + bar, top); }
-  cx.stroke();
-  cx.restore();
-  cx.fillStyle = '#ff4b3e';
-  cx.fillRect(at(Math.max(used, redFrom)), top, at(1) - at(Math.max(used, redFrom)), bar);
-  cx.fillStyle = '#f4f4f6';
-  cx.fillRect(x0, top, at(used) - x0, bar);
-  cx.fillStyle = 'rgba(255,255,255,.5)';
-  for (let x = x0; x <= x1; x += (x1 - x0) / 16) cx.fillRect(x - 3, top + bar + 14, 6, 6);
-
-  cx.fillStyle = count > LIMIT ? '#ff4b3e' : '#fff';
-  cx.font = `150px ${DISPLAY}`;
-  cx.textAlign = 'center';
-  cx.fillText(String(Math.min(count, 999)).padStart(3, '0'), 512, 316);
-  cx.font = `30px ${MONO}`;
-  cx.textAlign = 'left';
-  cx.fillStyle = 'rgba(255,255,255,.6)';
-  cx.fillText('CHARS', x0, 316);
-  cx.textAlign = 'right';
-  cx.fillText(`/ ${LIMIT}`, x1, 316);
 });
