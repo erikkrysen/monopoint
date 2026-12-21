@@ -44,7 +44,7 @@ tools/words.mjs   rebuilds the word list
 
 ## Credits
 
-Fonts: Michroma and Share Tech Mono. Word frequencies: [OpenSubtitles 2018 list](https://github.com/hermitdave/FrequencyWords) by Hermit Dave, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `src/words.js` is derived from it and keeps that licence. Swear words are filtered out with the [LDNOOBW list](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words).
+Fonts: Michroma and Share Tech Mono. Word frequencies: [OpenSubtitles 2018 list](https://github.com/hermitdave/FrequencyWords) by Hermit Dave, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `src/words.js` is derived from it and keeps that licence.
 
 ## Licence
 
