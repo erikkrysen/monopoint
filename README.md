@@ -22,14 +22,14 @@ Point at a tile and press. The text appears under the keyboard. Your own keyboar
 index.html           # page, styles, text output
 src/layout.js        # which key goes where, and what each key does
 src/layout.test.js   # npm test
-src/textures.js      # glow, blur and key labels, drawn to canvas
-src/main.js          # three.js scene, pointer and animation
+src/textures.js      # key labels, HUD frame and counter, drawn to canvas
+src/main.js          # three.js scene, pointer, animation and post-processing
 ```
 
 Everything that types goes through one ray, so a VR controller can drive the same code as the mouse. Headset mode is the next step and isn't built yet.
 
-Glow and blur are baked into textures instead of added with a post-processing pass. That is cheaper on phones and keeps working in WebXR.
+The glow is real bloom, followed by a pass that adds film grain, slight colour fringing and a vignette. Post-processing doesn't run inside a WebXR session, so headset mode will need its own version of the glow.
 
 ## Built with
 
-[three.js](https://threejs.org) and [Vite](https://vite.dev). Fonts: Michroma and Barlow Semi Condensed.
+[three.js](https://threejs.org) and [Vite](https://vite.dev). Fonts: Michroma and Share Tech Mono.
