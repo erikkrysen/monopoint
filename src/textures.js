@@ -89,3 +89,69 @@ export const frame = (w, h) => texture(w * PX, h * PX, (cx) => {
   cx.textAlign = 'right';
   cx.fillText('37 KEYS · FREQUENCY ORDER', W - m - 20, H - m - 60);
 });
+
+function roundRect(cx, x, y, w, h, r) {
+  cx.beginPath();
+  cx.roundRect(x, y, w, h, r);
+}
+
+// Fits text into a width by shrinking the font.
+function fitText(cx, text, x, y, maxWidth, size, family) {
+  cx.font = `${size}px ${family}`;
+  const w = cx.measureText(text).width;
+  if (w > maxWidth) cx.font = `${Math.floor((size * maxWidth) / w)}px ${family}`;
+  cx.fillText(text, x, y);
+}
+
+// Suggestion pill, like the labelled ports in a routing diagram. Empty = waiting.
+export const pill = () => texture(512, 102, (cx, word = '') => {
+  cx.strokeStyle = cx.fillStyle = '#fff';
+  cx.globalAlpha = word ? 1 : 0.3;
+  cx.lineWidth = 3;
+  roundRect(cx, 4, 4, 504, 94, 10);
+  cx.stroke();
+  cx.beginPath(); // port notch on the left
+  cx.arc(30, 51, 13, Math.PI / 2, -Math.PI / 2);
+  cx.fill();
+  cx.fillRect(30, 38, 8, 26);
+  cx.textAlign = 'center';
+  if (word) fitText(cx, word.toUpperCase(), 270, 66, 400, 40, DISPLAY);
+  else { cx.font = `30px ${MONO}`; cx.fillText('- - -', 270, 62); }
+});
+
+// Holds the word being typed.
+export const buffer = () => texture(420, 82, (cx, typed = '') => {
+  cx.strokeStyle = cx.fillStyle = '#fff';
+  cx.lineWidth = 3;
+  cx.globalAlpha = 0.85;
+  roundRect(cx, 3, 3, 414, 76, 8);
+  cx.stroke();
+  cx.fillRect(100, 14, 2, 54);
+  cx.globalAlpha = 0.6;
+  cx.font = `24px ${MONO}`;
+  cx.fillText('BUFFER', 14, 50);
+  cx.globalAlpha = 1;
+  if (typed) fitText(cx, typed.toUpperCase(), 118, 54, 284, 32, DISPLAY);
+  else { cx.globalAlpha = 0.4; cx.font = `24px ${MONO}`; cx.fillText('EMPTY', 118, 50); }
+});
+
+// Patch rack the wires run through: a rail with one small socket per wire.
+export const rack = (w, slots) => texture(w * PX, 0.8 * PX, (cx) => {
+  const W = w * PX, H = 0.8 * PX, step = (W - 0.6 * PX) / (slots - 1);
+  cx.strokeStyle = cx.fillStyle = '#fff';
+  cx.globalAlpha = 0.5;
+  cx.fillRect(0, H / 2 - 1, W, 2);
+  cx.globalAlpha = 1;
+  cx.lineWidth = 2;
+  for (let s = 0; s < slots; s++) {
+    const x = 0.3 * PX + s * step;
+    cx.fillStyle = '#050608';
+    cx.fillRect(x - 9, H / 2 - 26, 18, 52);
+    cx.strokeRect(x - 9, H / 2 - 26, 18, 52);
+    cx.fillStyle = '#fff';
+    cx.fillRect(x - 3, H / 2 - 4, 6, 8);
+  }
+  cx.globalAlpha = 0.6;
+  cx.font = `20px ${MONO}`;
+  cx.fillText('ROUTE', 4, 18);
+});

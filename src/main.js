@@ -6,6 +6,8 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { KEYS, EMPTY, press, insert, keyFor } from './layout.js';
 import { softDisc, label, frame } from './textures.js';
+import { suggest, complete, currentWord } from './suggest.js';
+import { createRouting } from './routing.js';
 
 const ACCENT = new THREE.Color('#2f8bff'), WHITE = new THREE.Color('#fff');
 const TILT = -0.5; // radians; steeper looks better but makes the far letters hard to read
@@ -57,7 +59,7 @@ plane(90, 90, new THREE.ShaderMaterial({
 }), [0, 0, -1.6]);
 
 // ---------- HUD frame ----------
-const FRAME_W = 15.4, FRAME_H = 13.6;
+const FRAME_W = 15.4, FRAME_H = 13.6, FRAME_Y = 1.9; // the camera centres a bit higher, for the suggestions
 plane(FRAME_W, FRAME_H, flat(frame(FRAME_W, FRAME_H), WHITE, 0.75), [0, 0, -0.05]);
 
 // ---------- dust: fine specks plus a few big out-of-focus ones near the camera ----------
@@ -136,7 +138,8 @@ const tiles = KEYS.map((key) => {
   stage.add(root, hit);
   return tile;
 });
-const hits = tiles.map((t) => t.hit);
+const routing = createRouting(stage, { accent: ACCENT, flat, hitMaterial });
+const hits = [...tiles.map((t) => t.hit), ...routing.hits];
 const tileFor = new Map(tiles.map((t) => [t.key, t]));
 
 // ---------- post-processing: bloom, then grain, colour fringing and vignette ----------
@@ -163,12 +166,16 @@ composer.addPass(new OutputPass());
 
 // ---------- typing ----------
 const output = document.getElementById('output'), text = document.getElementById('text');
-let state = EMPTY, hovered = null, waves = [];
+const hints = document.getElementById('hints');
+let state = EMPTY, hovered = null, waves = [], words = [];
 
 function apply(next) {
   state = next;
   text.textContent = state.text;
   output.scrollTop = output.scrollHeight;
+  words = suggest(state.text);
+  routing.set(words, currentWord(state.text));
+  hints.textContent = words.length ? `Suggestions: ${words.join(', ')}. Press Tab for the first.` : '';
   for (const { key, face } of tiles) {
     const name = key.id === 'layer' ? (state.symbols ? 'ABC' : '123')
       : !key.symbol ? key.id
@@ -185,13 +192,15 @@ function light(key) {
 }
 
 function pressTile(tile) {
+  if (!tile.key) { routing.send(tile); apply(complete(state, tile.word)); return; } // a suggestion pill
   light(tile.key);
   apply(press(state, tile.key));
 }
 
 // ---------- pointer: anything that can aim a ray can type ----------
 const raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2(), lean = new THREE.Vector2();
-const pick = () => raycaster.intersectObjects(hits, false)[0]?.object.userData.tile ?? null;
+// Empty suggestion pills can't be picked.
+const pick = () => raycaster.intersectObjects(hits, false).find((i) => i.object.userData.tile.word !== '')?.object.userData.tile ?? null;
 
 function aim(e) {
   ndc.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
@@ -216,7 +225,8 @@ const NAMED = { ' ': 'space', Enter: 'enter', Backspace: 'delete' };
 addEventListener('keydown', (e) => {
   const altGr = e.getModifierState('AltGraph'); // needed for @ and $ on Nordic keyboards
   if (e.isComposing || ((e.ctrlKey || e.metaKey || e.altKey) && !altGr)) return;
-  if (NAMED[e.key]) pressTile(tiles.find((t) => t.key.id === NAMED[e.key]));
+  if (e.key === 'Tab') { if (!words.length) return; pressTile(routing.hits[0].userData.tile); }
+  else if (NAMED[e.key]) pressTile(tiles.find((t) => t.key.id === NAMED[e.key]));
   else if ([...e.key].length === 1) { light(keyFor(e.key)); apply(insert(state, e.key)); }
   else return;
   e.preventDefault(); // space would scroll, / and ' open quick find in Firefox
@@ -234,8 +244,8 @@ function resize() {
   camera.aspect = w / h;
   // Fit the frame into the space above the text. On narrow screens only the keys fit.
   const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  const byHeight = (13.2 * h) / (h - below) / (2 * tan), byWidth = 13.4 / (2 * tan * camera.aspect);
-  camera.position.set(0, 0, Math.max(byHeight, byWidth));
+  const byHeight = (17.8 * h) / (h - below) / (2 * tan), byWidth = 13.4 / (2 * tan * camera.aspect);
+  camera.position.set(0, FRAME_Y, Math.max(byHeight, byWidth));
   camera.setViewOffset(w, h, 0, below / 2, w, h); // also updates the projection
 }
 addEventListener('resize', resize);
@@ -255,6 +265,7 @@ function frameLoop(now) {
   for (const w of waves) w.age += dt;
   waves = waves.filter((w) => w.age < 1);
 
+  routing.animate(dt, hovered, motion);
   for (const t of tiles) {
     const active = t === hovered || (t.key.id === 'shift' && state.shift) || (t.key.id === 'layer' && state.symbols);
     t.lift = damp(t.lift, active ? 1 : 0, 16, dt);
@@ -285,6 +296,6 @@ renderer.setAnimationLoop(frameLoop);
 
 // Lets a browser test find tiles on screen. Removed from production builds.
 if (import.meta.env.DEV) window.tileAt = (id) => {
-  const p = tiles.find((t) => t.key.id === id).hit.getWorldPosition(new THREE.Vector3()).project(camera);
+  const p = (typeof id === 'number' ? routing.hits[id] : tiles.find((t) => t.key.id === id).hit).getWorldPosition(new THREE.Vector3()).project(camera);
   return { x: ((p.x + 1) / 2) * innerWidth, y: ((1 - p.y) / 2) * innerHeight };
 };
